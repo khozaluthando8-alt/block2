@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | KHOZA.IO</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <script src="cart-logic.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --header-blue: rgba(227, 242, 253, 0.8);
+            --accent-blue: #007bff;
+            --text-main: #212529;
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        body { 
+            background: #ffffff; 
+            background-image: radial-gradient(circle at 50% 50%, #f0f7ff 0%, #ffffff 100%);
+            color: var(--text-main); 
+            font-family: 'Courier New', monospace; 
+            margin: 0; 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .shop-header {
+            padding: 25px 5%;
+            background: var(--header-blue);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo { height: 50px; }
+
+        .status-info h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #0056b3;
+            letter-spacing: 1px;
+        }
+
+        #connectionStatus {
+            margin: 3px 0 0;
+            font-size: 0.7rem;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+
+        .cart-link { 
+            margin-left: auto; 
+            color: var(--accent-blue); 
+            text-decoration: none; 
+            font-size: 0.75rem; 
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid var(--glass-border); 
+            padding: 8px 15px; 
+            border-radius: 8px;
+        }
+
+        .container { 
+            flex: 1;
+            max-width: 1100px; 
+            margin: 60px auto; 
+            padding: 0 20px;
+        }
+
+        .product-grid { 
+            display: grid; 
+            grid-template-columns: 1.1fr 0.9fr; 
+            gap: 40px; 
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+        }
+
+        .slider-viewport { 
+            width: 100%; 
+            aspect-ratio: 1 / 1; 
+            background: rgba(255,255,255,0.3);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden; 
+            position: relative; 
+        }
+
+        .slider-wrapper { display: flex; height: 100%; }
+        .slider-item { min-width: 100%; display: flex; align-items: center; justify-content: center; }
+        .slider-item img { max-width: 90%; max-height: 90%; object-fit: contain; }
+
+        .nav-btn { 
+            background: rgba(255,255,255,0.6);
+            border: 1px solid var(--glass-border);
+            color: var(--accent-blue);
+            padding: 6px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .price-tag { font-size: 2.5rem; color: #1e7e34; margin: 20px 0; font-weight: bold; }
+        
+        .quote-box { 
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid var(--glass-border);
+            padding: 25px; 
+            border-radius: 15px;
+        }
+
+        select, input { 
+            width: 100%; 
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .buy-button { 
+            width: 100%; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: #fff; 
+            border: none; 
+            border-radius: 12px;
+            font-weight: bold; 
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer; 
+            transition: 0.3s;
+        }
+
+        .buy-button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4); }
+
+        .shop-footer {
+            padding: 50px 0;
+            text-align: center;
+            background: var(--header-blue);
+            border-top: 1px solid var(--glass-border);
+            color: #555;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 850px) { 
+            .product-grid { grid-template-columns: 1fr; padding: 20px; } 
+        }
+    </style>
+</head>
+<body>
+
+    <header class="shop-header">
+        <div class="header-content">
+            <img src="301015489_443828151102927_1957794053294967618_n.png" alt="KHOZA Logo" class="logo">
+            <div class="status-info">
+                <h1>Khoza Node Visualizer</h1>
+                <p id="connectionStatus">SYNC_INITIATED...</p>
+            </div>
+            <a href="cart.html" class="cart-link">
+                CART: [<span id="cartCount">0</span>]
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="productDetail">
+            <p style="text-align:center">FETCHING_BLOCKCHAIN_DATA...</p>
+        </div>
+    </main>
+
+    <footer class="shop-footer">
+        <p>&copy; 2026 KHOZA.IO - Durban Logistics Center</p>
+    </footer>
+
+    <script>
+        const RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com";
+        const CONTRACT_ADDRESS = "0x0E763c0d3bCdFa4f744B9DE3355B67B3A9b262Ba";
+        const GATEWAY = "https://gateway.pinata.cloud/ipfs/";
+        
+        let currentPrice = 0;
+        let currentIndex = 0;
+        let totalImages = 0;
+
+        const ABI = [
+            {"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"products","outputs":[{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"address","name":"admin","type":"address"},{"internalType":"string","name":"itemCode","type":"string"},{"internalType":"string","name":"itemName","type":"string"},{"internalType":"uint256","name":"retailPrice","type":"uint256"},{"internalType":"uint256","name":"stockPrice","type":"uint256"},{"internalType":"string","name":"colour","type":"string"},{"internalType":"uint256","name":"quantityAvailable","type":"uint256"},{"internalType":"uint256","name":"totalSold","type":"uint256"}],"stateMutability":"view","type":"function"},
+            {"inputs":[{"internalType":"uint256","name":"_pId","type":"uint256"}],"name":"getProductImages","outputs":[{"internalType":"string[]","name":"","type":"string[]"}],"stateMutability":"view","type":"function"}
+        ];
+
+        async function loadDetails() {
+            const display = document.getElementById('productDetail');
+            const productId = localStorage.getItem("selected_product_id");
+
+            if (!productId) {
+                display.innerHTML = "<h2 style='text-align:center'>ERROR: NO_PRODUCT_ID</h2>";
+                return;
+            }
+
+            try {
+                const provider = new ethers.JsonRpcProvider(RPC_URL);
+                const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+
+                const [p, rawImages] = await Promise.all([
+                    contract.products(productId),
+                    contract.getProductImages(productId)
+                ]);
+
+                currentPrice = Number(p.retailPrice);
+                const images = rawImages.filter(img => img).map(img => img.startsWith('http') ? img : `${GATEWAY}${img}`);
+                totalImages = images.length;
+                const availableStock = Number(p.quantityAvailable);
+                const nodeColour = p.colour || "Default";
+
+                display.innerHTML = `
+                    <div class="product-grid">
+                        <div class="slider-section">
+                            <div class="slider-viewport">
+                                <div class="slider-wrapper" id="sliderWrapper">
+                                    ${totalImages > 0 
+                                        ? images.map(src => `<div class="slider-item"><img src="${src}"></div>`).join('')
+                                        : '<div class="slider-item">NO_BLOCK_ASSETS</div>'}
+                                </div>
+                            </div>
+                            ${totalImages > 1 ? `
+                            <div class="slider-nav" style="margin-top:15px; display:flex; justify-content:space-between; align-items:center;">
+                                <button class="nav-btn" onclick="moveSlider(-1)">PREV</button>
+                                <span id="imgCounter" style="font-size:0.75rem;">1 / ${totalImages}</span>
+                                <button class="nav-btn" onclick="moveSlider(1)">NEXT</button>
+                            </div>` : ''}
+                        </div>
+
+                        <div class="product-info">
+                            <p style="color:var(--accent-blue); font-size:0.65rem; margin:0">NODE_ID: ${p.itemCode}</p>
+                            <h1 style="margin: 10px 0 20px 0; font-size: 2rem;">${p.itemName}</h1>
+                            <div class="price-tag">R${currentPrice.toLocaleString()}</div>
+                            
+                            <div class="quote-box">
+                                <label style="font-size:0.6rem; color:#666">INVENTORY_COLOUR</label>
+                                <div style="padding: 12px; background: rgba(255,255,255,0.5); border-radius:8px; margin-bottom:15px; border: 1px solid var(--glass-border); font-weight:bold;">
+                                    ${nodeColour.toUpperCase()}
+                                </div>
+
+                                <label style="font-size:0.6rem; color:#666">SELECT_SIZE</label>
+                                <select id="itemSize"><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+                                
+                                <label style="font-size:0.6rem; color:#666">DISTRIBUTION_ZONE</label>
+                                <select id="location" onchange="updateTotals()">
+                                    <option value="Standard">Standard SA</option>
+                                    <option value="Durban CBD">Durban CBD</option>
+                                    <option value="Parlock">Parlock</option>
+                                    <option value="Pinetown">Pinetown</option>
+                                </select>
+
+                                <label style="font-size:0.6rem; color:#666">UNIT_COUNT (Stock: ${availableStock})</label>
+                                <input type="number" id="qtyInput" value="1" min="1" max="${availableStock}" oninput="updateTotals()">
+
+                                <div style="margin-top:20px; padding-top:15px; border-top:1px solid var(--glass-border)">
+                                    <div style="display:flex; justify-content:space-between; font-size:0.8rem"><span>Shipping:</span><span id="shipFee">R 0.00</span></div>
+                                    <div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:8px; font-size:1.1rem"><span>ORDER_TOTAL:</span><span id="finalTotal">R 0.00</span></div>
+                                </div>
+                            </div>
+
+                            <button id="addBtn" class="buy-button" style="margin-top:25px" onclick="handleAddToCart('${productId}', '${p.itemName}', '${images[0] || ''}', '${nodeColour}')">
+                                ADD_TO_SESSION
+                            </button>
+                            <p id="feedback" style="font-size:0.65rem; color: #1e7e34; margin-top:10px; text-align:center; opacity:0; font-weight:bold;"></p>
+                        </div>
+                    </div>
+                `;
+                updateTotals();
+                updateBadge();
+                document.getElementById('connectionStatus').innerText = "ASSET_READY: " + p.itemName;
+            } catch (err) {
+                document.getElementById('connectionStatus').innerText = "SYNC_FAILED: LEDGER_UNREACHABLE";
+            }
+        }
+
+        function moveSlider(dir) {
+            currentIndex = (currentIndex + dir + totalImages) % totalImages;
+            gsap.to("#sliderWrapper", { xPercent: -100 * currentIndex, duration: 0.5, ease: "power2.out" });
+            document.getElementById('imgCounter').innerText = `${currentIndex + 1} / ${totalImages}`;
+        }
+
+        function updateTotals() {
+            const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+            const loc = document.getElementById('location').value;
+            const rates = { "Durban CBD": [40, 60, 100, 180], "Parlock": [50, 70, 110, 190], "Pinetown": [70, 100, 170, 230], "Standard": [60, 100, 180, 240] };
+            const selected = rates[loc] || rates["Standard"];
+            
+            let ship = selected[0];
+            if (qty > 4) ship = selected[1];
+            if (qty > 10) ship = selected[2];
+            if (qty > 20) ship = selected[3];
+
+            document.getElementById('shipFee').innerText = `R ${ship.toLocaleString()}`;
+            document.getElementById('finalTotal').innerText = `R ${(currentPrice * qty + ship).toLocaleString()}`;
+            return { ship, total: (currentPrice * qty + ship) };
+        }
+
+        function handleAddToCart(id, name, img, color) {
+            const qtyInput = document.getElementById('qtyInput');
+            const qty = parseInt(qtyInput.value) || 1;
+            const variantSize = document.getElementById('itemSize').value;
+            const calculations = updateTotals();
+            const feedback = document.getElementById('feedback');
+            const btn = document.getElementById('addBtn');
+
+            // Unique ID-Size combination to prevent duplication
+            let cart = JSON.parse(localStorage.getItem('khoza_cart') || "[]");
+            const existingIndex = cart.findIndex(i => i.id === id && i.size === variantSize);
+
+            if (existingIndex > -1) {
+                // UPDATE_MODE: Update existing item quantity
+                cart[existingIndex].quantity += qty;
+                // Recalculate item total (Price * New Qty + Shipping)
+                cart[existingIndex].itemTotal = (cart[existingIndex].price * cart[existingIndex].quantity) + cart[existingIndex].shipping;
+                feedback.innerText = `SESSION_UPDATED: ${cart[existingIndex].quantity} UNITS TOTAL`;
+            } else {
+                // NEW_MODE: Add new variant to cart
+                const newItem = {
+                    id, 
+                    name: `${name} (${color})`,
+                    price: currentPrice, 
+                    image: img, 
+                    quantity: qty,
+                    size: variantSize,
+                    location: document.getElementById('location').value,
+                    shipping: calculations.ship,
+                    itemTotal: calculations.total
+                };
+                cart.push(newItem);
+                feedback.innerText = `NODE_ADDED: ${qty} UNIT(S)`;
+            }
+
+            localStorage.setItem('khoza_cart', JSON.stringify(cart));
+            updateBadge();
+
+            // UX Animation
+            gsap.fromTo(btn, { scale: 0.95 }, { scale: 1, duration: 0.2, ease: "back.out" });
+            gsap.to(feedback, { opacity: 1, duration: 0.3 });
+            
+            // Reset input for next add
+            qtyInput.value = 1;
+            updateTotals();
+
+            setTimeout(() => { gsap.to(feedback, { opacity: 0, duration: 0.5 }); }, 2000);
+        }
+
+        function updateBadge() {
+            const cart = JSON.parse(localStorage.getItem('khoza_cart') || "[]");
+            const totalQty = cart.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0);
+            document.getElementById('cartCount').innerText = totalQty;
+        }
+
+        window.onload = loadDetails;
+    </script>
+</body>
+</html>

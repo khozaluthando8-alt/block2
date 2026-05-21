@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Web3 Inventory Dashboard</title>
+    <script src="https://cdn.ethers.io/lib/ethers-5.2.umd.min.js"></script>
+</head>
+<body>
+    <h1>Inventory Admin Dashboard</h1>
+    <button id="connectBtn">Connect Wallet (Login)</button>
+    <p id="walletAddress"></p>
+
+    <hr>
+
+    <h3>Upload New Item (Client/Admin)</h3>
+    <input type="text" id="itemName" placeholder="Item Name">
+    <input type="number" id="itemPrice" placeholder="Price in Wei">
+    <input type="number" id="itemStock" placeholder="Stock Quantity">
+    <button onclick="uploadItem()">Upload to Blockchain</button>
+
+    <hr>
+
+    <h3>Available Items</h3>
+    <div id="itemList"></div>
+
+    <h3>My Cart</h3>
+    <div id="cartList"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<div id="app">
+    <section id="factoryZone">
+        <h2>Create Your Database</h2>
+        <input type="text" id="newStoreName" placeholder="Business Name">
+        <button onclick="deployNewStore()">Launch Store</button>
+    </section>
+
+    <hr>
+
+    <section id="adminZone">
+        <h2>Store Admin Dashboard</h2>
+        <select id="storeSelector" onchange="switchStore(this.value)">
+            <option>Select your store...</option>
+        </select>
+        
+        <div id="inventoryControls" style="display:none;">
+            <input type="text" id="itemName" placeholder="Item Name">
+            <button onclick="addNewItem()">Add Item to Blockchain</button>
+        </div>
+    </section>
+</div>
