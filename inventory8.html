@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self'; 
+    script-src 'self' https://cdnjs.cloudflare.com 'unsafe-inline'; 
+    style-src 'self' 'unsafe-inline'; 
+    connect-src 'self' https://ethereum-sepolia-rpc.publicnode.com https://eth-sepolia.g.alchemy.com;
+    img-src 'self' data: https://gateway.pinata.cloud https://*.ipfs.w3s.link;
+    ">
+    <title>Stock Control | KHOZA.IO</title>
+    <link rel="stylesheet" href="style4.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+</head>
+<body class="admin-panel">
+
+<header class="admin-header">
+    <h2>Inventory Management</h2>
+    <p>Logged in as: <strong id="storeDisplayName">Loading Profile...</strong></p>
+</header>
+
+<main class="dashboard-container">
+    <form id="addItemForm">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <input type="text" id="itemCode" placeholder="Item Code (e.g. KHO-001)" required />
+            <input type="text" id="itemName" placeholder="Product Name" required />
+        </div>
+        
+        <input type="text" id="itemCategory" placeholder="Category (e.g. Footwear)" required />
+        <input type="text" id="itemColour" placeholder="Color (e.g. Red)" required />
+        <textarea id="itemDesc" placeholder="Product Description..." style="width:100%; margin-bottom:10px;"></textarea>
+        
+        <div style="display:flex; gap:10px">
+            <input type="number" id="pRetail" placeholder="Retail Price (R)" required />
+            <input type="number" id="pStock" placeholder="Bulk Price (R)" required />
+        </div>
+
+      <div class="calc-box">
+    <label><strong>Size Variations & Stock Levels:</strong></label>
+    <input type="text" id="itemSizes" 
+           placeholder="Format: _XL(10), _M(20)" 
+           oninput="calculateTotalQty()" required>
+    
+    <div style="margin-top:10px;">
+        <span>Auto-Calculated Total: </span>
+        <span id="qtyDisplay" style="font-weight:bold; color: #28a745;">0</span>
+        <input type="hidden" id="pQty" value="0">
+    </div>
+    </div>
+
+        <div class="image-upload-section">
+            <label>Product Images (Upload to IPFS)</label>
+            <input type="file" class="product-image-input" accept="image/*" />
+            <input type="file" class="product-image-input" accept="image/*" />
+        </div>
+
+        <button type="submit" id="syncBtn">Upload Product & Sync Chain</button>
+    </form>
+</main>
+
+<script src="inventory8.js"></script>
+</body>
+</html>

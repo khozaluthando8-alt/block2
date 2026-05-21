@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Sign Up | KHOZA</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="auth-card">
+  <h2>🏢 Dispatch & Wholesaler Setup</h2>
+  <form id="dispatchRegForm">
+    <input type="text" id="storeName" placeholder="Business/Store Name" required>
+    <input type="email" id="email" placeholder="Business Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <input type="Address" id="Address" placeholder="Address" required>
+    <input type="password" id="password" placeholder="Password" required>
+    
+    <button type="submit">Register Business</button>
+  </form>
+</div>
+
+<script>
+ // --- SETTINGS ---
+ const CONTRACT_ADDRESS = "0x592415AcD4D7A8785987b69f91F75C7225F4F4c2";
+    const RPC_URL = "https://eth-sepolia.g.alchemy.com/v2/apnIC4FVlS_hAusqPQkDb";
+    const MASTER_PRIVATE_KEY = "0xe8de15cf25e972c28a220f003230e577b50542dd7b0406030041428d8ab741bb"; 
+    
+    // Using Full JSON ABI format to ensure ethers.js v6 maps the functions correctly
+    const ABI = [
+  
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "user",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+      }
+    ],
+    "name": "CourierRegistered",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "user",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+      }
+    ],
+    "name": "CustomerRegistered",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "user",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+      }
+    ],
+    "name": "DispatchRegistered",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "_firstName",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "_vehicleType",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "_email",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "_phoneNumber",
+        "type": "uint256"
+      }
+    ],
+    "name": "registerCourier",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "_firstName",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "_surname",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "_address",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "_phoneNumber",
+        "type": "uint256"
+      },
+      {
+        "internalType": "string",
+        "name": "_email",
+        "type": "string"
+      }
+    ],
+    "name": "registerCustomer",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "_firstName",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "_surname",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "_address",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "_phoneNumber",
+        "type": "uint256"
+      },
+      {
+        "internalType": "string",
+        "name": "_email",
+        "type": "string"
+      }
+    ],
+    "name": "registerDispatch",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "admins",
+    "outputs": [
+      {
+        "internalType": "string",
+        "name": "storeName",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "bankName",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "accountHolder",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "accountNumber",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "contactNumber",
+        "type": "string"
+      },
+      {
+        "internalType": "bool",
+        "name": "isActive",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "couriers",
+    "outputs": [
+      {
+        "internalType": "string",
+        "name": "firstName",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "vehicleType",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "phoneNumber",
+        "type": "uint256"
+      },
+      {
+        "internalType": "string",
+        "name": "email",
+        "type": "string"
+      },
+      {
+        "internalType": "bool",
+        "name": "isActive",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "customers",
+    "outputs": [
+      {
+        "internalType": "string",
+        "name": "firstName",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "surname",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "deliveryAddress",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "phoneNumber",
+        "type": "uint256"
+      },
+      {
+        "internalType": "string",
+        "name": "email",
+        "type": "string"
+      },
+      {
+        "internalType": "bool",
+        "name": "isActive",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "debtCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "dispatchers",
+    "outputs": [
+      {
+        "internalType": "string",
+        "name": "firstName",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "surname",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "deliveryAddress",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "phoneNumber",
+        "type": "uint256"
+      },
+      {
+        "internalType": "string",
+        "name": "email",
+        "type": "string"
+      },
+      {
+        "internalType": "bool",
+        "name": "isActive",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "orderCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "productCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  }
+
+];
+
+    const logBox = document.getElementById('log');
+    const btn = document.getElementById('actionBtn');
+
+
+
+
+          async function runOnboarding() {
+        // Collect inputs 
+        const name = document.getElementById('firstName').value;
+        const phone = document.getElementById('phone').value;
+        const address = document.getElementById('address').value;
+        const email = document.getElementById('email').value;
+        const pass = document.getElementById('password').value;
+
+        
+        if (!email || !pass || !store) return alert("Please fill in required fields.");
+
+        try {
+            btn.disabled = true;
+            const provider = new ethers.JsonRpcProvider(RPC_URL);
+
+            // 1. IDENTITY GENERATION
+            status("Generating user identity...");
+            const userSeed = ethers.id(email + pass + "KHOZA_SALT");
+            const userWallet = new ethers.Wallet(userSeed, provider);
+
+            // 2. FUNDING CHECK
+            const balance = await provider.getBalance(userWallet.address);
+            if (balance < ethers.parseEther("0.002")) {
+                status("Funding gas for registration...");
+                const masterWallet = new ethers.Wallet(MASTER_PRIVATE_KEY, provider);
+                const fundTx = await masterWallet.sendTransaction({
+                    to: userWallet.address,
+                    value: ethers.parseEther("0.002") 
+                });
+                await fundTx.wait();
+                status("Gas funded.");
+            }
+
+            // 3. CONTRACT INTERACTION 
+            const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, userWallet);
+            
+            status("Writing to Blockchain...");
+            
+            // We pass exactly the 4 strings expected by registerAdmin 
+            const regTx = await contract.registerDispatch(
+                name,
+                address,
+                phone,
+                email,
+                pass
+            );
+
+            status("Finalizing... Tx: " + regTx.hash.substring(0,10));
+            await regTx.wait();
+            
+            status("SUCCESS: Registered in KhozaLogistics!");
+            btn.disabled = false;
+
+        } catch (err) {
+            console.error(err);
+            status("Error: " + (err.reason || err.message));
+            btn.disabled = false;
+        }
+    }
+
+
+</script></body>
+</html>
+
+
+

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHOZA | Inventory Ledger</title>
+    <link rel="stylesheet" href="admin.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <style>
+        :root { --accent: #007bff; --glass: rgba(255, 255, 255, 0.95); }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+        .glass-panel { background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); max-width: 900px; margin: 0 auto; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        input, textarea, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; box-sizing: border-box; }
+        .calc-box { background: #eef6ff; border: 2px dashed var(--accent); padding: 15px; border-radius: 10px; margin: 10px 0; }
+        .qty-display { font-size: 24px; font-weight: bold; color: var(--accent); }
+        .action-btn { background: var(--accent); color: white; border: none; padding: 18px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; font-size: 16px; margin-top: 20px; transition: 0.3s; }
+        .action-btn:disabled { background: #ccc; }
+        .helper-text { font-size: 0.8rem; color: #666; margin-top: -5px; }
+    </style>
+</head>
+<body>
+
+    <div class="glass-panel">
+        <h2 style="margin-top:0;">📦 Register Blockchain Inventory</h2>
+        <p class="helper-text">Add products to the decentralized ledger. Quantities are auto-calculated from variations.</p>
+        
+        <form id="inventoryForm">
+            <div class="form-grid">
+                <input type="text" id="itemCode" placeholder="Item Code (e.g. K-99)" required>
+                <input type="text" id="itemName" placeholder="Product Name" required>
+            </div>
+
+            <div class="form-grid">
+                <input type="text" id="itemCategory" placeholder="Category (e.g. Apparel)" required>
+                <input type="text" id="itemColour" placeholder="Primary Colour (e.g. Black)" required>
+            </div>
+
+            <textarea id="itemDesc" placeholder="Product Description..." rows="3" required></textarea>
+
+            <div class="calc-box">
+                <label><strong>Size Variations & Stock Levels:</strong></label>
+                <input type="text" id="itemSizes" 
+                       placeholder="Format: _XL(10), _L(5), _M(20)" 
+                       oninput="calculateTotalQty()" required>
+                <p class="helper-text">Use format: _SIZE(AMOUNT). Example: _XL(10), _M(15)</p>
+                
+                <div style="margin-top:10px;">
+                    <span>Auto-Calculated Total Quantity: </span>
+                    <span id="qtyDisplay" class="qty-display">0</span>
+                    <input type="hidden" id="finalQty" value="0">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <input type="number" id="retailPrice" placeholder="Retail Price (R)" required>
+                <input type="number" id="stockPrice" placeholder="Stock Price (R)" required>
+            </div>
+
+            <input type="text" id="imageUrl" placeholder="Image URL (HTTPS link to image)" required>
+
+            <button type="button" class="action-btn" id="submitBtn" onclick="sendToBlockchain()">
+                SYNC TO SMART CONTRACT
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const CONTRACT_ADDRESS = "0x94C20E1399bC29CF7263da085Adf7e1DF1d12258";
+        const ABI = [
+            {"inputs":[{"internalType":"string","name":"_itemCode","type":"string"},{"internalType":"string","name":"_itemName","type":"string"},{"internalType":"string[]","name":"_urls","type":"string[]"},{"internalType":"uint256","name":"_retail","type":"uint256"},{"internalType":"uint256","name":"_stockPrice","type":"uint256"},{"internalType":"string","name":"_colour","type":"string"},{"internalType":"uint256","name":"_qty","type":"uint256"},{"internalType":"string[]","name":"_size","type":"string[]"},{"internalType":"string","name":"_category","type":"string"}],"name":"addProduct","outputs":[],"stateMutability":"nonpayable","type":"function"}
+        ];
+
+        /**
+         * AUTO-COMPLETE LOGIC
+         * Parses the string "_XL(10), _L(5)" and extracts the numbers
+         */
+        function calculateTotalQty() {
+            const input = document.getElementById('itemSizes').value;
+            const matches = input.match(/\(([^)]+)\)/g); // Finds everything inside brackets ()
+            let total = 0;
+
+            if (matches) {
+                matches.forEach(match => {
+                    const num = parseInt(match.replace('(', '').replace(')', ''));
+                    if (!isNaN(num)) total += num;
+                });
+            }
+
+            document.getElementById('qtyDisplay').innerText = total;
+            document.getElementById('finalQty').value = total;
+        }
+
+        async function sendToBlockchain() {
+            const btn = document.getElementById('submitBtn');
+            const totalQty = parseInt(document.getElementById('finalQty').value);
+
+            if (totalQty <= 0) {
+                alert("Quantity must be greater than 0. Check your size format: _SIZE(NUMBER)");
+                return;
+            }
+
+            if (!window.ethereum) return alert("MetaMask not found");
+
+            btn.disabled = true;
+            btn.innerText = "WAITING FOR METAMASK...";
+
+            try {
+                const provider = new ethers.BrowserProvider(window.ethereum);
+                const signer = await provider.getSigner();
+                const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+
+                // Prepare size array
+                const sizeArray = document.getElementById('itemSizes').value.split(',').map(s => s.trim());
+
+                const tx = await contract.addProduct(
+                    document.getElementById('itemCode').value,
+                    document.getElementById('itemName').value,
+                     document.getElementById('description').value,
+                    [document.getElementById('imageUrl').value],
+                    ethers.parseUnits(document.getElementById('retailPrice').value, 18),
+                    ethers.parseUnits(document.getElementById('stockPrice').value, 18),
+                    document.getElementById('itemColour').value,
+                    totalQty, // Auto-completed value
+                    sizeArray,
+                    document.getElementById('itemCategory').value
+                );
+
+                btn.innerText = "MINING TRANSACTION...";
+                await tx.wait();
+                
+                alert("Inventory successfully updated on Blockchain!");
+                document.getElementById('inventoryForm').reset();
+                document.getElementById('qtyDisplay').innerText = "0";
+                
+            } catch (err) {
+                console.error(err);
+                alert("Blockchain Error: " + (err.reason || "Check console"));
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "SYNC TO SMART CONTRACT";
+            }
+        }
+    </script>
+</body>
+</html>

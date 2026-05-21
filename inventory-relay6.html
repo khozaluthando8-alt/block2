@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" 
+      content="default-src 'self'; 
+               script-src 'self' https://cdnjs.cloudflare.com https://cdn.ethers.io; 
+               connect-src 'self' https://ethereum-sepolia-rpc.publicnode.com https://gateway.pinata.cloud; 
+               img-src 'self' https://gateway.pinata.cloud data:; 
+               style-src 'self' 'unsafe-inline';">
+  <title>Stock Control | KHOZA.IO</title>
+  <link rel="stylesheet" href="style4.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+</head>
+<body class="admin-panel">
+
+    <header class="admin-header">
+    <h2>Inventory Management</h2>
+    <p>Logged in as: <strong id="storeDisplayName">Loading Profile...</strong></p>
+</header>
+
+  <nav class="main-nav">
+    <img src="Gemini_Generated_Image_88f02288f02288f0.jpg" alt="CFW Logo" class="nav-logo">
+    <div class="nav-links">
+      <a href="admin-dashboard.html">Orders</a>
+      <a href="admin-inventory2.html" class="active">Inventory</a>
+      <a href="logout.html" class="track-btn" style="background: #dc3545;">Logout</a>
+    </div>
+  </nav>
+
+  <main class="dashboard-container">
+   <form id="inventoryForm">
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <input type="text" id="itemCode" placeholder="Item Code (e.g. KHO-001)" required />
+        <input type="text" id="itemName" placeholder="Product Name" required />
+    </div>
+    
+    <input type="text" id="itemCategory" placeholder="Category (e.g. Footwear)" required />
+    <textarea id="itemDesc" placeholder="Product Description..." style="width:100%; margin-bottom:10px;"></textarea>
+    
+     <input type="text" id="itemDesc" placeholder="Category (e.g. Footwear)" required />
+    <textarea id="itemDesc" placeholder="Product Description..." style="width:100%; margin-bottom:10px;"></textarea>
+    
+    <div style="display:flex; gap:10px">
+        <input type="number" id="pRetail" placeholder="Retail Price (R)" required />
+        <input type="number" id="pStock" placeholder="Bulk Price (R)" required />
+    </div>
+
+       <div class="calc-box">
+                <label><strong>Size Variations & Stock Levels:</strong></label>
+                <input type="text" id="itemSizes" 
+                       placeholder="Format: _XL(10), _L(5), _M(20)" 
+                       oninput="calculateTotalQty()" required>
+                <p class="helper-text">Use format: _SIZE(AMOUNT). Example: _XL(10), _M(15)</p>
+                
+                <div style="margin-top:10px;">
+                    <span>Auto-Calculated Total Quantity: </span>
+                    <span id="qtyDisplay" class="qty-display">0</span>
+                    <input type="hidden" id="finalQty" value="0">
+                </div>
+            </div>
+    
+    <label style="font-size: 0.7rem; color: #888;">Product Image URL</label>
+      <a href="admin-dashboard3.html" style="color:#dc3545">ADMIN</a>
+
+    <div class="form-group">
+        <label>Size Range Per Color</label>
+        <div id="sizeCheckboxes" class="size-grid">
+            <label><input type="checkbox" class="size-opt" value="S"> S</label>
+            <label><input type="checkbox" class="size-opt" value="M"> M</label>
+            <label><input type="checkbox" class="size-opt" value="L"> L</label>
+            <label><input type="checkbox" class="size-opt" value="XL"> XL</label>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Initial Stock per Variation</label>
+        <input type="number" id="qtyPerSize" placeholder="10" required />
+    </div>
+
+<form id="addItemForm">
+    <div class="image-upload-section">
+        <label>Product Images (Saved to IPFS)</label>
+        <input type="file" name="curf_token" class="product-image-input" accept="image/*" />
+        <input type="file" name="curf_token" class="product-image-input" accept="image/*" />
+        <input type="file" name="curf_token"class="product-image-input" accept="image/*" />
+        <input type="file"name="curf_token" class="product-image-input" accept="image/*" />
+    </div>
+
+    <button type="submit">Upload Product & Sync Chain</button>
+</form>
+    
+    <button type="submit" onclick="syncInventoryToBlockchain()" >Upload Product & Sync Chain</button>
+</form>
+
+  </main>
+
+  <script src="inventory-relay7.js"></script>
+</body>
+</html>
